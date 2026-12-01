@@ -1,4 +1,5 @@
 # Skripsi Downloader
+
 Unduh flipbook dari repositori UNAIR (`ir.unair.ac.id`) lalu ubah menjadi **PDF yang bisa dicari** dan **DOCX yang bisa diedit**.
 
 - Gambar halaman diunduh paralel (async) dengan retry.
@@ -45,10 +46,13 @@ uv run main.py ABC123 -o skripsi
 
 ### Mendapatkan target
 
-1. Buka flipbook skripsi di browser.
-2. Salin URL dari address bar. Bentuknya seperti  
+1. Cari skripsi di `ir.unair.ac.id`, lalu buka halaman **detail**nya.
+2. Di tab **Konten Digital**, klik **Baca Online** (login dulu jika diminta). Flipbook terbuka.
+3. Salin URL flipbook dari address bar. Bentuknya seperti  
    `https://ir.unair.ac.id/uploaded_files/temporary/DigitalCollection/<HASH>/index.html`.
-3. Pakai URL itu apa adanya, atau cukup `<HASH>`-nya.
+4. Pakai URL itu apa adanya, atau cukup `<HASH>`-nya.
+
+Halaman daftar/pencarian OPAC (mis. `.../opac/browsev2/...`) **bukan** target yang valid — ambil dulu URL flipbook lewat langkah di atas.
 
 ### Opsi
 
@@ -106,4 +110,5 @@ File hasil (`*.pdf`, `*.docx`, `images/`) sudah di-`.gitignore`.
 | `Could not determine total page count` | Isi `-p <jumlah halaman>` |
 | Unduhan gagal / macet | Turunkan `-c` (mis. `-c 3`), ulangi |
 | DOCX kosong | Flipbook tidak punya data OCR — tidak ada teks yang bisa diekstrak |
-| URL salah | Pastikan URL mengarah ke folder `DigitalCollection/<HASH>/` |
+| `Error: itu halaman OPAC ...` | URL yang diberikan halaman katalog. Buka detail skripsi → **Baca Online** → salin URL flipbook |
+| `tidak menemukan config flipbook ... (HTTP 404)` | Hash/URL salah atau konten tidak tersedia publik; pastikan sudah login lalu ulangi dari **Baca Online** |
