@@ -18,6 +18,7 @@ def resolve_base_url(target: str) -> str:
     target = target.strip()
     if not target.startswith("http://") and not target.startswith("https://"):
         return f"{UNAIR_BASE}/{target}/"
+    target = target.split("#", 1)[0].split("?", 1)[0]
     if target.endswith(".html"):
         target = target.rsplit("/", 1)[0]
     return target if target.endswith("/") else f"{target}/"
@@ -26,6 +27,8 @@ def resolve_base_url(target: str) -> str:
 # ponytail: target resolution check
 assert resolve_base_url("ABC") == f"{UNAIR_BASE}/ABC/"
 assert resolve_base_url("https://ir.unair.ac.id/path/index.html") == "https://ir.unair.ac.id/path/"
+assert resolve_base_url("https://ir.unair.ac.id/path/index.html?a=1#b") == "https://ir.unair.ac.id/path/"
+assert resolve_base_url("https://ir.unair.ac.id/opac/x?prodiId=357") == "https://ir.unair.ac.id/opac/x/"
 
 
 async def fetch_config(client: httpx.AsyncClient, base_url: str) -> dict:
@@ -210,10 +213,21 @@ def build_docx(
 
 async def main_async(args: argparse.Namespace) -> None:
     base_url = resolve_base_url(args.target)
+    if re.search(r"/opac\b", base_url):
+        sys.exit(
+            "Error: itu halaman OPAC (daftar/detail katalog), bukan flipbook.\n"
+            "Buka halaman detail skripsi -> klik 'Baca Online' -> salin URL flipbook dari address bar."
+        )
     print(f"Target URL: {base_url}")
 
     async with httpx.AsyncClient(verify=False, timeout=15.0) as client:
-        cfg = await fetch_config(client, base_url)
+        try:
+            cfg = await fetch_config(client, base_url)
+        except httpx.HTTPStatusError as e:
+            sys.exit(
+                f"Error: tidak menemukan config flipbook di {base_url} (HTTP {e.response.status_code}).\n"
+                "Pastikan URL folder DigitalCollection/<hash>/ benar dan kontennya bisa diakses."
+            )
         bookmarks = await fetch_bookmarks(client, base_url)
         pages_text = await fetch_search_text(client, base_url)
 
